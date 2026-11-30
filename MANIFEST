@@ -10,3 +10,4 @@ lib/PDL/ML/Engine/XGBoost.xs
 t/00-load.t
 t/01-train-predict.t
 t/02-tutorial-disconfirmation.t
+lib/PDL/Demos/XGBoost.pm
