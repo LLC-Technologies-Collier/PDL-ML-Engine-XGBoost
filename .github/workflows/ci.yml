@@ -40,7 +40,7 @@ jobs:
         with:
           target-setup-perl: false
           target-install-dist-perl-deps: true
-          dist-perl-deps-configure: PDL
+          dist-perl-deps-configure: PDL Alien::XGBoost
           target-test-release-testing: true
           target-test: true
           build-enable-parallel: false
