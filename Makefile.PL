@@ -2,6 +2,7 @@ use 5.010;
 use strict;
 use warnings;
 use ExtUtils::MakeMaker;
+use File::Spec;
 use PDL::Core::Dev;
 
 my ($cflags, $libs);
@@ -10,7 +11,8 @@ my %configure_requires = (
     'PDL'                 => '2.080',
 );
 
-if (system('pkg-config --exists xgboost >/dev/null 2>&1') == 0) {
+my $devnull = File::Spec->devnull;
+if (system("pkg-config --exists xgboost >$devnull 2>&1") == 0) {
     chomp($cflags = `pkg-config --cflags xgboost`);
     chomp($libs   = `pkg-config --libs xgboost`);
     $libs ||= '-lxgboost';
@@ -21,7 +23,8 @@ elsif (eval { require Alien::XGBoost; 1 }) {
     $configure_requires{'Alien::XGBoost'} = '0.011';
 }
 else {
-    die 'xgboost not found via pkg-config and Alien::XGBoost is not installed';
+    warn "NA: xgboost not found via pkg-config and Alien::XGBoost is not installed\n";
+    exit 0;
 }
 
 my $pdl_inc = PDL::Core::Dev::PDL_INCLUDE();
