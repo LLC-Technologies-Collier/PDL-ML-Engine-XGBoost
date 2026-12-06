@@ -2,11 +2,28 @@ use 5.010;
 use strict;
 use warnings;
 use ExtUtils::MakeMaker;
-use Alien::XGBoost;
 use PDL::Core::Dev;
 
-my $cflags  = Alien::XGBoost->cflags // '';
-my $libs    = Alien::XGBoost->libs   // '-lxgboost';
+my ($cflags, $libs);
+my %configure_requires = (
+    'ExtUtils::MakeMaker' => '0',
+    'PDL'                 => '2.080',
+);
+
+if (system('pkg-config --exists xgboost >/dev/null 2>&1') == 0) {
+    chomp($cflags = `pkg-config --cflags xgboost`);
+    chomp($libs   = `pkg-config --libs xgboost`);
+    $libs ||= '-lxgboost';
+}
+elsif (eval { require Alien::XGBoost; 1 }) {
+    $cflags = Alien::XGBoost->cflags // '';
+    $libs   = Alien::XGBoost->libs   // '-lxgboost';
+    $configure_requires{'Alien::XGBoost'} = '0.011';
+}
+else {
+    die 'xgboost not found via pkg-config and Alien::XGBoost is not installed';
+}
+
 my $pdl_inc = PDL::Core::Dev::PDL_INCLUDE();
 
 WriteMakefile(
@@ -16,11 +33,7 @@ WriteMakefile(
     ABSTRACT_FROM      => 'lib/PDL/ML/Engine/XGBoost.pm',
     LICENSE            => 'perl_5',
     MIN_PERL_VERSION   => '5.010',
-    CONFIGURE_REQUIRES => {
-        'Alien::XGBoost'      => '0.011',
-        'ExtUtils::MakeMaker' => '0',
-        'PDL'                 => '2.080',
-    },
+    CONFIGURE_REQUIRES => \%configure_requires,
     TEST_REQUIRES => { 'Test::More' => '0.88' },
     PREREQ_PM     => { 'PDL' => '2.080' },
     INC           => '-I. ' . $pdl_inc . ' ' . $cflags,
