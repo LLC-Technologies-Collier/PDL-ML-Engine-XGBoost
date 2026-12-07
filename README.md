@@ -13,7 +13,7 @@ XGBoost gradient boosted trees engine for PDL::ML.
 #### Debian / Ubuntu (`apt`)
 ```bash
 sudo apt-get update
-sudo apt-get install -y perl cpanminus pdl pkg-config gcc g++ make libxgboost-dev
+sudo apt-get install -y perl cpanminus pdl pkg-config gcc g++ make libxgboost-dev libcrypt-dev libextutils-cppguess-perl
 ```
 
 #### RHEL / Rocky Linux / Fedora (`dnf`)
