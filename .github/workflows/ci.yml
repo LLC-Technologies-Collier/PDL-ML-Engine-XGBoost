@@ -68,7 +68,8 @@ jobs:
             bash -euo pipefail -c '
               export DEBIAN_FRONTEND=noninteractive
               apt-get update
-              apt-get install -y --no-install-recommends build-essential pkg-config perl pdl libcrypt-dev libxgboost-dev
+              apt-get install -y --no-install-recommends build-essential ca-certificates cpanminus pkg-config perl pdl libcrypt-dev libxgboost-dev
+              cpanm PDL::ML
               PDL_USE_SYSTEM_LIBS=1 perl Makefile.PL
               make
               make test
@@ -95,7 +96,8 @@ jobs:
             bash -euo pipefail -c '
               export DEBIAN_FRONTEND=noninteractive
               apt-get update
-              apt-get install -y --no-install-recommends build-essential pkg-config perl pdl libcrypt-dev libxgboost-dev
+              apt-get install -y --no-install-recommends build-essential ca-certificates cpanminus pkg-config perl pdl libcrypt-dev libxgboost-dev
+              cpanm PDL::ML
               PDL_USE_SYSTEM_LIBS=1 perl Makefile.PL
               make
               make test
