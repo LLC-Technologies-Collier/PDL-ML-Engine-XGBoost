@@ -5,18 +5,16 @@ use ExtUtils::MakeMaker;
 use PDL::Core::Dev;
 
 sub _probe_xgboost {
-    my $use_sys = $ENV{PDL_USE_SYSTEM_LIBS};
     if (system('pkg-config', '--exists', 'xgboost') == 0) {
         my $cf = `pkg-config --cflags xgboost`;
         my $lb = `pkg-config --libs xgboost`;
         chomp($cf, $lb);
         return ($cf, $lb, 1) if $? == 0 && length($lb);
     }
-    if ($use_sys || -f '/usr/include/xgboost/c_api.h') {
+    if (-f '/usr/include/xgboost/c_api.h') {
         for my $inc ('/usr/include', '/usr/local/include') {
             return ('-I' . $inc, '-lxgboost', 1) if -f $inc . '/xgboost/c_api.h';
         }
-        die 'PDL_USE_SYSTEM_LIBS set but system XGBoost header (xgboost/c_api.h) not found; install libxgboost-dev' if $use_sys;
     }
     if (eval { require Alien::XGBoost; 1 }) {
         return (Alien::XGBoost->cflags // '', Alien::XGBoost->libs // '-lxgboost', 0);
@@ -35,7 +33,7 @@ WriteMakefile(
     LICENSE            => 'perl_5',
     MIN_PERL_VERSION   => '5.010',
     CONFIGURE_REQUIRES => {
-        ($ENV{PDL_USE_SYSTEM_LIBS} ? () : ('Alien::XGBoost' => '0.011')),
+        'Alien::XGBoost'      => '0.011',
         'ExtUtils::MakeMaker' => '0',
         'PDL'                 => '2.093',
     },
