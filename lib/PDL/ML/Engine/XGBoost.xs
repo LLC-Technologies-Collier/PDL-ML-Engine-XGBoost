@@ -185,12 +185,25 @@ CODE:
     BoosterHandle b  = sv_to_booster(aTHX_ self);
     DMatrixHandle dm = sv_to_dmatrix(aTHX_ dm_sv);
 
-    bst_ulong out_len = 0;
+    const char* config =
+        "{\"type\": 0, \"training\": false, \"iteration_begin\": 0, "
+        "\"iteration_end\": 0, \"strict_shape\": false}";
+    bst_ulong const* out_shape = NULL;
+    bst_ulong out_dim = 0;
     const float* out_result = NULL;
     check_xgb(
-        XGBoosterPredict(b, dm, 0, 0, 0, &out_len, &out_result),
-        "XGBoosterPredict"
+        XGBoosterPredictFromDMatrix(b, dm, config, &out_shape, &out_dim, &out_result),
+        "XGBoosterPredictFromDMatrix"
     );
+
+    bst_ulong out_len = 0;
+    if (out_dim > 0) {
+        out_len = 1;
+        bst_ulong i;
+        for (i = 0; i < out_dim; i++) {
+            out_len *= out_shape[i];
+        }
+    }
 
     pdl* p = PDL->pdlnew();
     p->datatype = PDL_F;
