@@ -1,5 +1,10 @@
 Revision history for PDL-ML-Engine-XGBoost
 
+0.018  2026-12-21
+        - Migrate predict() to XGBoosterPredictFromDMatrix() for XGBoost 3.5+ compatibility.
+        - Remove PDL_USE_SYSTEM_LIBS override from Makefile.PL.
+        - Add t/02-estimator-compliance.t to MANIFEST.
+
 0.017  2026-12-11
         - Replace exit 0 in Makefile.PL with Alien::XGBoost CONFIGURE_REQUIRES fallback (unless PDL_USE_SYSTEM_LIBS=1) and non-zero die.
         - Install PDL::ML in Debian CI workflows.
