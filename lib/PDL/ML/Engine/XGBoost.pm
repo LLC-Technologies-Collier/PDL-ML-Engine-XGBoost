@@ -285,7 +285,7 @@ Supports standard real numeric PDL types (C<byte>, C<short>, C<long>, C<longlong
 =head1 STABILITY NOTICE
 
 This distribution is a Wave 2+ Layer 3b engine outside the Wave 1
-L<PDL::ML> tensor-runner contract. Its API is anticipated to evolve in
+L<PDL::ML> ndarray-runner contract. Its API is anticipated to evolve in
 a future release to unify with L<PDL::ML>.
 
 =head1 SEE ALSO

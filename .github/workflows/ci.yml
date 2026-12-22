@@ -70,7 +70,7 @@ jobs:
               apt-get update
               apt-get install -y --no-install-recommends build-essential ca-certificates cpanminus pkg-config perl pdl libcrypt-dev libxgboost-dev
               cpanm PDL::ML
-              PDL_USE_SYSTEM_LIBS=1 perl Makefile.PL
+              perl Makefile.PL
               make
               make test
             '
@@ -98,7 +98,7 @@ jobs:
               apt-get update
               apt-get install -y --no-install-recommends build-essential ca-certificates cpanminus pkg-config perl pdl libcrypt-dev libxgboost-dev
               cpanm PDL::ML
-              PDL_USE_SYSTEM_LIBS=1 perl Makefile.PL
+              perl Makefile.PL
               make
               make test
             '
