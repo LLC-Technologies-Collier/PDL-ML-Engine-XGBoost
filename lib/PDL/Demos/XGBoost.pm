@@ -24,10 +24,10 @@ my $X = float([
 ]);
 my $y = float(5, 7, 8, 10, 9, 11, 12, 13);
 
-my $model = PDL::ML::Engine::XGBoost->train(
+my $model = PDL::ML::Engine::XGBoost::train(
     $X, $y,
-    params     => { objective => 'reg:squarederror', max_depth => 3, eta => 0.3 },
-    num_rounds => 25,
+    params          => { objective => 'reg:squarederror', max_depth => 3, eta => 0.3 },
+    num_boost_round => 25,
 );
 
 my $preds = $model->predict($X);

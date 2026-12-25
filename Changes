@@ -1,6 +1,7 @@
 Revision history for PDL-ML-Engine-XGBoost
 
 {{$NEXT}}
+    - Fix PDL::Demos::XGBoost to call procedural PDL::ML::Engine::XGBoost::train() with num_boost_round.
     - ci(windows): install Alien::XGBoost configure dep before cpanm --installdeps
     - ci(windows): run windows-ci in cjacgoog/pdl-ml-ci-windows:5.42-pdl
     - ci: guard build-status IRC notification to PDLPorters
