@@ -164,38 +164,54 @@ training, inference, and model persistence directly from Perl.
 
 =head1 FUNCTIONS
 
+Nothing is exported by default. Feature matrices have the dimensions (features,
+samples), so each row of a printed matrix is one sample.
+
 =head2 dmatrix
 
 =for ref
 
-Create a C<PDL::ML::Engine::XGBoost::DMatrix> from a 2D L<PDL> feature matrix (and optional
-1D label ndarray).
+Create a C<PDL::ML::Engine::XGBoost::DMatrix> from features and optional labels.
 
 =for usage
 
     $dm = dmatrix($X);
     $dm = dmatrix($X, $y);
+    $dm = dmatrix($X, $y, missing => -999);
+
+C<$X> must have two dimensions, and C<$y> has one label for each sample. Both are
+converted to C<float>. C<missing> is the value that stands for a missing feature,
+NaN by default.
 
 =head2 train
 
 =for ref
 
-Train a C<PDL::ML::Engine::XGBoost::Booster> for C<num_boost_round> iterations with the
-given XGBoost parameter hashref.
+Train a model and return it as a C<PDL::ML::Engine::XGBoost::Booster>.
 
 =for usage
 
     $booster = train($X, $y, num_boost_round => 50, params => \%params);
+    $booster = train($dm, undef, num_boost_round => 50, params => \%params);
+
+Takes features and labels, or a DMatrix that has labels. C<num_boost_round> is the
+number of rounds. It is 20 by default, and also if it is 0. C<params> is a hashref
+of XGBoost parameters. Other options are ignored: to set C<missing>, make the
+matrix with L</dmatrix>.
 
 =head2 load_model
 
 =for ref
 
-Load a saved XGBoost model (JSON/UBJ) from disk into a C<PDL::ML::Engine::XGBoost::Booster>.
+Load a saved XGBoost model file into a C<PDL::ML::Engine::XGBoost::Booster>.
 
 =for usage
 
     $booster = load_model($path);
+    $booster->load_model($path);
+
+The function returns a new booster. The method replaces the model in an existing
+one, and returns nothing. Both die if the file cannot be loaded.
 
 =head2 xgboost_version
 
@@ -206,6 +222,181 @@ Return the linked C<libxgboost> version string (e.g. C<3.0.4>).
 =for usage
 
     $ver = xgboost_version();
+
+=head1 METHODS
+
+There are three classes. C<PDL::ML::Engine::XGBoost> is a model with C<fit> and
+C<predict>. A C<DMatrix>, from L</dmatrix>, holds samples. A C<Booster>, from
+L</train> or L</load_model>, is a trained model.
+
+=head2 new
+
+=for ref
+
+Create a model that is not fitted yet.
+
+=for usage
+
+    my $model = PDL::ML::Engine::XGBoost->new(
+        num_boost_round => 50,
+        params          => { objective => 'reg:squarederror', max_depth => 3 },
+    );
+
+C<num_boost_round> and C<params> are as for L</train>, and C<missing> is as for
+L</dmatrix>.
+
+=head2 fit
+
+=for ref
+
+Train the model on samples.
+
+=for usage
+
+    $model->fit($X, $y);
+    $model->fit($dm);
+
+Takes features and labels, or a DMatrix that has labels. Training starts again
+from nothing each time. Returns the object.
+
+=head2 predict
+
+=for ref
+
+Predict the values of samples.
+
+=for usage
+
+    my $predictions = $model->predict($X);
+    my $predictions = $model->predict($dm);
+    my $predictions = $booster->predict($dm);
+
+A booster only takes a DMatrix. Returns a C<float> ndarray with one dimension. If
+the objective gives several values for each sample, such as C<multi:softprob>, all
+the values of the first sample come first. Dies if the model is not fitted.
+
+=head2 save
+
+=for ref
+
+Write a fitted model to a file.
+
+=for usage
+
+    $model->save('model.ubj');
+
+The file is as for L</save_model>. Returns 1. Dies if the model is not fitted.
+
+=head2 load
+
+=for ref
+
+Read a model file into an object with C<fit> and C<predict>.
+
+=for usage
+
+    my $model = PDL::ML::Engine::XGBoost->load($path);
+
+The options that were given to L</new> are not restored. If the object is fitted
+again, it uses 20 rounds and the default parameters of XGBoost.
+
+=head2 booster
+
+=for ref
+
+Return the C<Booster> of a model, or undef if it is not fitted.
+
+=for usage
+
+    my $booster = $model->booster;
+
+=head2 engine_name
+
+=for ref
+
+Return the name of this engine, C<xgboost>.
+
+=for usage
+
+    my $name = PDL::ML::Engine::XGBoost->engine_name;
+
+=head2 backend_version
+
+=for ref
+
+Return the version of XGBoost, as L</xgboost_version> does.
+
+=for usage
+
+    my $version = PDL::ML::Engine::XGBoost->backend_version;
+
+=head2 set_label
+
+=for ref
+
+Set the labels of a DMatrix.
+
+=for usage
+
+    $dm->set_label($y->float);
+
+Dies if the ndarray is not of type C<float>.
+
+=head2 num_row
+
+=for ref
+
+Return the number of samples in a DMatrix.
+
+=for usage
+
+    my $samples = $dm->num_row;
+
+=head2 num_col
+
+=for ref
+
+Return the number of features in a DMatrix.
+
+=for usage
+
+    my $features = $dm->num_col;
+
+=head2 set_param
+
+=for ref
+
+Set one XGBoost parameter of a booster.
+
+=for usage
+
+    $booster->set_param('eta', 0.1);
+
+=head2 update
+
+=for ref
+
+Train a booster for one more round.
+
+=for usage
+
+    $booster->update($dm, $round);
+
+C<$dm> is a DMatrix with labels, and C<$round> is the number of the round, counted
+from 0.
+
+=head2 save_model
+
+=for ref
+
+Write a booster to a file.
+
+=for usage
+
+    $booster->save_model('model.ubj');
+
+The extension chooses the format: C<.json> for JSON, and C<.ubj> for Universal
+Binary JSON. Returns nothing. Dies if the file cannot be written.
 
 =head1 TUTORIAL
 

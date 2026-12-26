@@ -11,6 +11,9 @@ Revision history for PDL-ML-Engine-XGBoost
     - fix: use XGBoosterPredictFromDMatrix for XGBoost 3.5+ compatibility
     - chore: add missing files to MANIFEST
     - build: remove PDL_USE_SYSTEM_LIBS override from Makefile.PL
+    - Call pdldoc_add in Makefile.PL, so that installing the distribution adds its functions to pdldoc.
+    - Document every public function under FUNCTIONS or METHODS with a =for ref line, so that pdldoc lists it, and test this in t/pdldoc.t.
+    - Add the issue-notify workflow, which reports issues and pull requests in #pdl.
 
 0.017  2026-12-11
         - Replace exit 0 in Makefile.PL with Alien::XGBoost CONFIGURE_REQUIRES fallback (unless PDL_USE_SYSTEM_LIBS=1) and non-zero die.

@@ -11,3 +11,4 @@ lib/PDL/ML/Engine/XGBoost.xs
 t/01-train-predict.t
 t/02-estimator-compliance.t
 t/02-tutorial-disconfirmation.t
+t/pdldoc.t
